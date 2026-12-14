@@ -51,7 +51,7 @@ RUBRICS = {
 DEFAULT_RUBRIC = "general"
 
 # --- Параметры памяти (подбираются на П5) ---
-MEMORY_WINDOW = 10    # сколько последних сообщений уходит в контекст LLM
+MEMORY_WINDOW = 2    # сколько последних сообщений уходит в контекст LLM
 
 # --- LLM ---
 LLM_BACKEND = os.getenv("LLM_BACKEND", "gigachat")
@@ -65,8 +65,8 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "deepseek-r1:1.5b")
 # Цена за 1 000 000 токенов в рублях. Тарифы меняются — подставьте актуальные
 # из личного кабинета провайдера и укажите в отчёте дату, на которую они взяты.
 # Вход и выход тарифицируются по-разному, поэтому это две константы, а не одна.
-PRICE_INPUT_PER_1M = 0.0
-PRICE_OUTPUT_PER_1M = 0.0
+PRICE_INPUT_PER_1M = 500.0
+PRICE_OUTPUT_PER_1M = 65.0
 
 # --- Каналы ---
 VK_TOKEN = os.getenv("VK_TOKEN", "")

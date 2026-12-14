@@ -55,9 +55,9 @@ BASELINE = config.DATA_DIR / "finops_baseline.json"
 # Эталонный диалог: одинаковый до и после оптимизации, иначе замеры несравнимы.
 # ЗАМЕНИТЕ на вопросы своего домена, но потом не меняйте между двумя прогонами.
 REFERENCE_DIALOG = [
-    "ЗАМЕНИТЕ: первый вопрос по вашему домену",
-    "ЗАМЕНИТЕ: уточняющий вопрос, опирающийся на первый ответ",
-    "ЗАМЕНИТЕ: вопрос из другого раздела базы знаний",
+    "В течение какого срока можно отказаться от услуг по подключенному тарифу GigaChat и потребовать возврата стоимости?",
+    "А при каких условиях такой возврат невозможен?",
+    "Какая компания является владельцем и оператором Маркетплейса Ozon?",
 ]
 
 
@@ -130,7 +130,21 @@ def estimate_tco(measurement: Measurement, dialogs_per_day: int,
     как допущение. Вторая: считайте вход и выход раздельно до самого конца, их
     цены отличаются в разы, и усреднение искажает результат.
     """
-    raise NotImplementedError("П8: реализуйте расчёт TCO")
+    if measurement.turns <= 0:
+        raise ValueError("В замере нет реплик: считать нечего")
+    # К одной реплике — вход и выход РАЗДЕЛЬНО, с разными тарифами.
+    in_per_turn = measurement.prompt_tokens / measurement.turns
+    out_per_turn = measurement.completion_tokens / measurement.turns
+    cost_per_turn = (in_per_turn / 1_000_000 * config.PRICE_INPUT_PER_1M
+                     + out_per_turn / 1_000_000 * config.PRICE_OUTPUT_PER_1M)
+    per_dialog = cost_per_turn * turns_per_dialog
+    per_day = per_dialog * dialogs_per_day
+    return {
+        "per_dialog": per_dialog,
+        "per_day": per_day,
+        "per_month": per_day * 30,
+        "per_year": per_day * 365,
+    }
 
 
 def compare(before: Measurement, after: Measurement,
